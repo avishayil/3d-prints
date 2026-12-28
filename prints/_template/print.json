@@ -1,0 +1,10 @@
+{
+  "title": "Name of the print",
+  "summary": "One sentence about what it does.",
+  "cover": "images/cover.jpg",
+  "cover_alt": "What the cover picture shows",
+  "date": "2027-01-31",
+  "status": "In progress",
+  "material": "PLA",
+  "weight": "100 g"
+}

@@ -1,0 +1,161 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Pixel desk dock illustrations</title>
+<!-- Draws every illustration of the build guide from the real model. Run render.js to save them as images. -->
+<style>body{margin:0;background:#ece5dc}#w{position:relative;width:1200px;height:900px}canvas{position:absolute;left:0;top:0}</style><div id="w"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script><script src="../../model.js"></script>
+<script>
+const T=THREE,W=1200,H=900,w=document.getElementById('w');
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(1);r.outputEncoding=T.sRGBEncoding;r.localClippingEnabled=true;r.autoClear=false;w.append(r.domElement);
+const ov=document.createElement('canvas');ov.width=W;ov.height=H;w.append(ov);const c=ov.getContext('2d');
+const env=new T.PMREMGenerator(r).fromScene(new T.RoomEnvironment(),.04).texture;
+const lin=h=>new T.Color(h).convertSRGBToLinear();
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+const dec=(s,A)=>new A(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+const geo={};for(const [n,[v,f]] of Object.entries(MODEL)){const q=dec(v,Int16Array),i=dec(f,Uint16Array),p=new Float32Array(i.length*3);for(let k=0;k<i.length;k++)for(let a=0;a<3;a++)p[k*3+a]=q[i[k]*3+a]/100;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.computeVertexNormals();geo[n]=g}
+geo['holder-phone'].translate(41,-.2,-19);geo['holder-buds'].translate(-40,-6,-16);
+const COL={body:'#2f53c8',holder:'#9db4f5',ring:'#ffffff',cable:'#3a3d42',shell:'#9a9fa6',screw:'#8d9298',phone:'#30343a',pcase:'#7b828c',pad:'#f2b10c',map:'#ffffff'};
+let sc,clip=null;
+function mesh(g,col,o={}){const G=new T.Group(),m=new T.Mesh(g,new T.MeshStandardMaterial({color:lin(col),roughness:.75,envMapIntensity:.6,clippingPlanes:clip,transparent:!!o.op,opacity:o.op||1,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));G.add(m);
+ if(clip){G.add(new T.Mesh(g,new T.MeshBasicMaterial({color:lin(o.cut||col),side:T.BackSide,clippingPlanes:clip})))}
+ if(o.edge!==0)G.add(new T.LineSegments(new T.EdgesGeometry(g,o.edge||28),new T.LineBasicMaterial({color:lin(o.line||'#0c1b4d'),clippingPlanes:clip})));return G}
+const rr=(w,h,d,rad)=>{const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+rad,y);s.lineTo(x+w-rad,y);s.absarc(x+w-rad,y+rad,rad,-Math.PI/2,0);s.lineTo(x+w,y+h-rad);s.absarc(x+w-rad,y+h-rad,rad,0,Math.PI/2);s.lineTo(x+rad,y+h);s.absarc(x+rad,y+h-rad,rad,Math.PI/2,Math.PI);s.lineTo(x,y+rad);s.absarc(x+rad,y+rad,rad,Math.PI,Math.PI*1.5);return new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:14})};
+const at=(o,x,y,z)=>(o.position.set(x,y,z),o);
+// plug: local origin = top centre of the plastic grip, pointing +z
+function plug(L=20){const g=new T.Group();g.add(at(mesh(rr(11.8,6.4,L,2.4),COL.cable),0,0,-L));g.add(mesh(rr(8.3,2.5,6.6,1.2),COL.shell));return g}
+const screw=L=>{const g=new T.Group(),s=mesh(new T.CylinderGeometry(1.5,1.5,L,20),COL.screw),h=mesh(new T.CylinderGeometry(2.75,2.75,3,24),COL.screw),k=mesh(new T.CylinderGeometry(1.45,1.45,.3,6),'#33363a');s.position.y=L/2;h.position.y=-1.5;k.position.y=-3.05;g.add(s,h,k);const o=new T.Group();g.rotation.x=Math.PI/2;o.add(g);return o}; // head at -z, tip to +z
+const tube=(p,R=1.9)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q=>V(...q))),80,R,12),COL.cable,{edge:0});
+const A=70*Math.PI/180,phM=(up=0,n=0)=>{const m=new T.Matrix4().makeBasis(V(1,0,0),V(0,Math.cos(A),Math.sin(A)),V(0,-Math.sin(A),Math.cos(A)));const o=V(-41,10,34).add(V(0,-Math.sin(A),Math.cos(A)).multiplyScalar(n)).add(V(0,Math.cos(A),Math.sin(A)).multiplyScalar(up));return m.setPosition(o)};
+const inPh=(o,up=0,n=0)=>{const g=new T.Group();g.matrixAutoUpdate=false;g.matrix.copy(phM(up,n));g.add(o);return g};
+const upPlug=p=>{const g=new T.Group();g.rotation.x=-Math.PI/2;g.add(p);return g}; // +z -> +y (up the phone)
+const slide=n=>-.7-(n-6.5)*.94-(n-6.5)*.342*.364; // holder y for a port n mm off the backrest
+let cam,VP=[0,W];
+function start(pos,tgt,fov=26,up=V(0,0,1),ortho,keep){VP=[0,W];sc=new T.Scene();sc.environment=env;const l=new T.DirectionalLight('#fff',1.3);l.position.copy(pos).add(V(-150,60,220));sc.add(l,l.target);l.target.position.copy(tgt);sc.add(new T.HemisphereLight('#fff','#b9b0a5',.35));
+ cam=ortho?new T.OrthographicCamera(-ortho,ortho,ortho*H/W,-ortho*H/W,1,2000):new T.PerspectiveCamera(fov,W/H,1,4000);cam.up.copy(up);cam.position.copy(pos);cam.lookAt(tgt);cam.updateMatrixWorld();if(keep)return;c.clearRect(0,0,W,H);r.setClearColor(new T.Color('#ece5dc'),1);r.setScissorTest(false);r.setViewport(0,0,W,H);r.clear()}
+const go=()=>r.render(sc,cam);
+const p2=v=>{const q=(Array.isArray(v)?V(...v):v.clone()).project(cam);return [VP[0]+(q.x+1)/2*VP[1],(1-q.y)/2*H]};
+function pane(i){VP=[i*W/2,W/2];cam.aspect=W/2/H;cam.updateProjectionMatrix();r.setViewport(i*W/2,0,W/2,H);r.setScissor(i*W/2,0,W/2,H);r.setScissorTest(true)}
+const O='#d9480f';
+function arrow(a,b,{two,w=11}={}){c.save();c.strokeStyle=c.fillStyle=O;c.lineWidth=w;const an=Math.atan2(b[1]-a[1],b[0]-a[0]),h=w*3;const head=(p,t)=>{c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[0]-h*Math.cos(t-.5),p[1]-h*Math.sin(t-.5));c.lineTo(p[0]-h*Math.cos(t+.5),p[1]-h*Math.sin(t+.5));c.fill()};
+ const cut=h*.75,s=two?[a[0]+cut*Math.cos(an),a[1]+cut*Math.sin(an)]:a;c.beginPath();c.moveTo(...s);c.lineTo(b[0]-cut*Math.cos(an),b[1]-cut*Math.sin(an));c.stroke();head(b,an);if(two)head(a,an+Math.PI);c.restore()}
+const A3=(a,b,o)=>arrow(p2(a),p2(b),o);
+function label(t,x,y,to){c.font='700 34px Figtree,Inter,Arial,sans-serif';const L=t.split('\n'),w=Math.max(...L.map(l=>c.measureText(l).width))+36,h=L.length*42+18;if(to){const q=p2(to);c.strokeStyle='#1d1f22';c.lineWidth=4;c.beginPath();c.moveTo(x,y);c.lineTo(...q);c.stroke();c.fillStyle='#1d1f22';c.beginPath();c.arc(q[0],q[1],8,0,7);c.fill()}
+ c.fillStyle='#fff';c.strokeStyle='#1d1f22';c.lineWidth=3;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,14);c.fill();c.stroke();c.fillStyle='#1d1f22';c.textAlign='center';c.textBaseline='middle';L.forEach((l,i)=>c.fillText(l,x,y-h/2+30+i*42))}
+const body=o=>{const g=new T.Group();g.add(mesh(geo.body,COL.body,o),mesh(geo.map,COL.map,{edge:0}));return g};
+const phCable=(n)=>{const y=slide(n);return [[-41,y-5.5,14],[-41,y-6,8],[-41,y+2,4],[-41,28,4],[-41,62,4],[-41,120,4]]},buCable=[[40,6,8],[40,8,4.5],[40,20,4],[40,62,4],[40,120,4]];
+function installed(n=5.6,pl=1,cab=1){const g=new T.Group();g.add(at(mesh(geo['holder-phone'],COL.holder),-41,slide(n),19),at(mesh(geo['holder-buds'],COL.holder),40,6,16));
+ if(pl){g.add(inPh(upPlug(plug(17)),2.8,n),at(plug(17),40,6,34.3));}
+ if(cab)g.add(tube(phCable(n)),tube(buCable));return g}
+const buds=()=>{const g=new T.Group();g.add(mesh(rr(51,30,16,14.8),'#4a4f57'),at(mesh(rr(55,32,22,15.5),'#4a4f57'),0,0,16),at(mesh(rr(57,33.5,26,16),'#3f444b'),0,0,39));g.add(at(mesh(rr(22,2,22,.8),'#2a2d31'),0,-16.6,14));const l=at(mesh(rr(10,9,4,3),'#3f444b'),31.5,0,34);g.add(l);const t=mesh(new T.TorusGeometry(9,1.5,10,36),COL.screw,{edge:0});t.rotation.x=Math.PI/2;t.scale.y=1.5;t.position.set(35.5,0,27);g.add(t);return g};
+const S={
+1(){start(V(70,215,75),V(0,0,20),21);
+ sc.add(mesh(geo['holder-buds'],'#2f63e0'));sc.add(at(plug(17),0,0,18.3),tube([[0,0,2],[0,0,-6],[0,3,-20],[0,8,-60]]));const s=screw(8);s.rotation.x=Math.PI/2;s.position.set(0,17,5.8);sc.add(s);
+ clip=[new T.Plane(V(0,-1,0),0)];sc.add(at(G(mesh(rr(51,30,16,14.8),'#4a4f57',{cut:'#6b7078'}),at(mesh(rr(55,32,22,15.5),'#4a4f57',{cut:'#6b7078'}),0,0,16)),0,0,15.8));clip=null;go();
+ label('Plug pushed all the way\ninto the cased device',600,75);label('Collar touches\nthe case',215,520,[8.5,5.3,15.6]);A3([-13,24,5.8],[-13,11,5.8],{w:9});label('Then tighten\nthis side screw',985,640,[-2.6,19.5,5.8]);label('Cut-away view',200,830)},
+2(){start(V(-60,-175,-330),V(0,2,8),24,V(0,1,0));sc.add(body());
+ for(const [n,x,y,z,k] of[['holder-phone',-41,-.7,-38],['holder-buds',40,6,-38]]){{const g=at(mesh(geo[n],COL.holder),x,y,z);const q=new T.Group();q.rotation.x=n=='holder-phone'?-20*Math.PI/180:0;q.position.z=4.5;q.add(at(plug(17),0,0,n=='holder-phone'?16.3:13.8));const cs=screw(8);cs.rotation.x=Math.PI/2;cs.position.set(0,12.2,5.8);g.add(q,cs,tube(n=='holder-phone'?[[0,-.5,-1],[0,-2.5,-9],[0,14,-17],[0,60,-20],[0,140,-20]]:[[0,0,-3],[0,3,-9],[0,20,-16],[0,60,-20],[0,140,-20]]));sc.add(g)}for(const d of[-15,15])sc.add(at(screw(10),x+d,y,z-24))}
+ go();for(const [x,y,z] of[[-41,-.7,-38],[40,6,-38]])for(const d of[-15,15])A3([x+d,y,z-9],[x+d,y,z+1],{w:8});for(const [x,y] of[[-41,-.7],[40,6]])A3([x,y,-26],[x,y,-6]);
+ label('4 screws, M3 × 10',600,835);label('Side screws face\nthe cable channels',600,75);label('Phone side:\nleaning collar',985,110);label('Buds side:\nstraight collar',215,110)},
+3(){start(V(-70,-60,-360),V(0,18,8),24,V(0,1,0));sc.add(body(),installed(6.5));for(const [x,y,z] of[[-41,-.7,19],[40,6,16]])for(const d of[-15,15])sc.add(at(screw(10),x+d,y,z+4));go();
+ A3([-68,86,0],[-46,72,0]);A3([67,86,0],[45,72,0]);label('Cables leave at the back',600,60);label('Press each cable into its channel',600,835)},
+4(){start(V(110,-330,260),V(8,0,42),23);sc.add(body(),installed(5.6,1,0));const k=mesh(geo['ring'],COL.ring);k.position.set(40,6,67);sc.add(k);go();A3([40,6,66],[40,6,44]);label('White ring: it sits loosely for now',600,840)},
+5(){clip=[new T.Plane(V(-1,0,0),-41)];start(V(400,2,40),V(-41,2,40),0,V(0,0,1),66);
+  const C=cam,hw=40,hh=30;C.left=-hw;C.right=hw;C.top=hh-2;C.bottom=-hh-2;C.updateProjectionMatrix();sc=new T.Scene();sc.environment=env;sc.add(new T.HemisphereLight('#fff','#ccc',.6));
+  const cs=2.5,n=6.8;sc.add(mesh(geo.body,COL.body,{cut:'#6f8be0'}),at(mesh(geo['holder-phone'],COL.holder,{cut:'#c9d5fb'}),-41,slide(n),19));sc.add(inPh(upPlug(plug(17)),cs,n));
+  const ph=new T.Shape();const H1=100,t=8.6;ph.moveTo(0,0);ph.lineTo(t,0);ph.lineTo(t,H1);ph.lineTo(0,H1);ph.lineTo(0,0);const ho=new T.Path();const m=t/2;ph.holes.push((ho.moveTo(m-1.4,.01),ho.lineTo(m+1.4,.01),ho.lineTo(m+1.4,7),ho.lineTo(m-1.4,7),ho.lineTo(m-1.4,.01),ho));
+  const slab=(s,col)=>{const g=new T.ExtrudeGeometry(s,{depth:30,bevelEnabled:false});g.applyMatrix4(new T.Matrix4().makeBasis(V(0,0,1),V(0,1,0),V(-1,0,0)));return mesh(g,col,{cut:col})};
+  const put=(o,nn,up)=>sc.add(inPh(o,up,nn));put(G(slab(ph,'#30343a')),2.5,cs);
+  const k=new T.Shape();k.moveTo(0,0);for(const q of[[3,0],[3,2.5],[2.5,2.5],[2.5,100],[0,100],[0,0]])k.lineTo(...q);const k2=new T.Shape();k2.moveTo(11,0);for(const q of[[13.6,0],[13.6,100],[11.1,100],[11.1,2.5],[11,2.5],[11,0]])k2.lineTo(...q);put(G(slab(k,'#f08c4a'),slab(k2,'#f08c4a')),0,.3);
+  go();clip=null;const Q=(nn,up)=>[0,10-nn*.94+up*.342,34+nn*.342+up*.94];
+  label('Phone',985,95);label('Case (orange)',260,300,Q(12.4,10));label('Collar supports\nthe case',215,520,Q(11.4,-.8));label('Grip reaches through\nthe case’s opening',870,620,Q(4,1.2));label('Side view, cut through the phone plug',600,845)},
+6(){start(V(-120,-330,190),V(-2,0,88),50);pane(0);sc.add(body(),installed(5.6,1,0),at(mesh(geo['ring'],COL.ring),40,6,31));
+ sc.add(inPh(at(mesh(rr(75,156,11,10),COL.pcase),0,78,0),22,0),inPh(at(mesh(rr(69,150,.3,8),COL.phone),0,78,11.1),22,0),at(buds(),40,6,56));go();
+ const a=(d)=>[-41,10-12*Math.sin(A)+d*Math.cos(A),34+12*Math.cos(A)+d*Math.sin(A)];A3(a(95),a(50));A3([40,-11,100],[40,-11,64]);label('Lower both on,\ncases on',300,825);
+ start(V(-20,-75,-330),V(0,14,8),0,V(0,1,0),0,1);cam.fov=43;pane(1);sc.add(body(),installed(5.6));for(const [x,y,z] of[[-41,slide(5.6),19],[40,6,16]])for(const d of[-15,15])sc.add(at(screw(10),x+d,y,z+4));go();
+ const y=slide(5.6);A3([-64,y-13,0],[-64,y+13,0],{two:1,w:9});label('Phone holder slides\n1.5 mm each way',900,75);label('Then tighten\nthese 4 screws',900,810);
+ for(const [x,yy] of[[-26,y],[-56,y],[25,6],[55,6]]){const q=p2([x,yy,20]);c.strokeStyle=O;c.lineWidth=6;c.beginPath();c.arc(q[0],q[1],20,0,7);c.stroke()}
+ c.fillStyle='#1d1f22';c.fillRect(W/2-2,0,4,H)},
+7(){start(V(-60,-175,-330),V(0,2,4),24,V(0,1,0));sc.add(body(),installed(5.6));for(const [x,y,z] of[[-41,slide(5.6),19],[40,6,16]])for(const d of[-15,15])sc.add(at(screw(10),x+d,y,z+4));for(const [x,y] of[[-66,-42],[66,-42],[-70,40],[70,40]]){const p=mesh(new T.CylinderGeometry(5,5,1.8,36),COL.pad);p.rotation.x=Math.PI/2;sc.add(at(p,x,y,-26))}go();
+ for(const [x,y] of[[-66,-42],[66,-42],[-70,40],[70,40]])A3([x,y,-22],[x,y,-1],{w:9});label('4 sticky pads, 10 mm',600,835)}
+};
+
+for(const n of['ring'])geo[n].translate(-40,-6,-31);
+function mark(ok,x,y,R=44){c.save();c.fillStyle=ok?'#1f8a3b':'#c92a2a';c.beginPath();c.arc(x,y,R,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=R*.24;c.lineCap=c.lineJoin='round';c.beginPath();if(ok){c.moveTo(x-R*.45,y+R*.02);c.lineTo(x-R*.1,y+R*.38);c.lineTo(x+R*.48,y-R*.36)}else{c.moveTo(x-R*.36,y-R*.36);c.lineTo(x+R*.36,y+R*.36);c.moveTo(x+R*.36,y-R*.36);c.lineTo(x-R*.36,y+R*.36)}c.stroke();c.restore()}
+const bar=()=>{c.fillStyle='#1d1f22';c.fillRect(W/2-2,0,4,H)};
+const C={
+a(){start(V(0,-190,175),V(0,2,4),25);sc.add(at(mesh(geo['holder-phone'],'#2f63e0'),-28,-14,0),at(mesh(geo['holder-buds'],'#2f63e0'),28,-14,0),at(mesh(geo.ring,COL.ring),0,28,0));go();
+ label('White ring for the buds case',600,85);label('Phone holder:\nleaning collar',290,800);label('Buds holder:\nstraight collar',910,800)},
+b(){start(V(60,150,75),V(0,0,8),24);pane(0);cam.fov=33;cam.updateProjectionMatrix();const pl=()=>{const q=new T.Group();q.rotation.x=-20*Math.PI/180;q.position.z=4.5;q.add(at(plug(17),0,0,16.3),tube([[0,0,1],[0,0,-8],[0,0,-14],[0,14,-60]]));return q};
+ {const h=mesh(geo['holder-phone'],'#2f63e0');h.rotation.x=Math.PI;h.position.z=9;const q=pl();sc.add(h,q);go();label('Wrong: the tip is on\nthe flat side',300,95);mark(0,110,690)}
+ start(V(60,150,75),V(0,0,8),24,V(0,0,1),0,1);cam.fov=33;pane(1);sc.add(mesh(geo['holder-phone'],'#2f63e0'),pl());go();label('Right: the tip comes\nout of the collar',900,95);mark(1,690,690);label('Side screw goes here',890,820,[0,9,5.8]);bar()},
+c(){start(V(-70,-250,150),V(0,0,42),27);pane(0);cam.fov=36;cam.updateProjectionMatrix();sc.add(mesh(geo['ring'],COL.ring),at(buds(),0,0,28));go();A3([-20,-17,66],[-20,-17,34]);label('Rugged case on,\nport facing down',300,85);label('Drops in without force',300,835);
+ start(V(0,0,-300),V(0,0,0),20,V(0,1,0),0,1);cam.fov=23;pane(1);sc.add(mesh(geo['ring'],COL.ring),at(mesh(rr(50,29.5,40,14.6),'#4a4f57'),0,0,.6),at(mesh(rr(9.4,3.6,.5,1.7),'#ffffff'),0,0,-.1));go();
+ c.setLineDash([12,8]);c.strokeStyle=O;c.lineWidth=4;for(const [a,b] of[[[0,-27,0],[0,27,0]],[[-40,0,0],[40,0,0]]]){c.beginPath();c.moveTo(...p2(a));c.lineTo(...p2(b));c.stroke()}c.setLineDash([]);
+ label('Seen from below',900,85);label('Port in the middle\nof the ring',900,770,[0,-1.6,0]);bar()},
+d(){VP=[0,W];r.setScissorTest(false);r.setViewport(0,0,W,H);r.setClearColor(new T.Color('#ece5dc'),1);r.clear();c.clearRect(0,0,W,H);
+ for(const ok of[1,0]){const X=ok?300:900,k=17,by=470,op=ok?13.4:10,R=(x,y,w,h,f,q=0)=>{c.fillStyle=f;c.strokeStyle='#0c1b4d';c.lineWidth=2.5;c.beginPath();c.roundRect(X+x*k,by+y*k,w*k,h*k,q*k);c.fill();c.stroke()};
+  c.save();c.beginPath();c.rect(ok?0:W/2,0,W/2,H);c.clip();
+  R(-13,-18,26,18,'#30343a');R(-4.7,-7,9.4,7,'#ece5dc');
+  R(-15,-18,2,20.5,'#f08c4a');R(13,-18,2,20.5,'#f08c4a');R(-15,0,15-op/2,2.5,'#f08c4a');R(op/2,0,15-op/2,2.5,'#f08c4a');
+  const y=ok?0:2.5;R(-4.17,y-6.6,8.34,6.6,'#b4b9bf',.5);R(-5.9,y,11.8,15,COL.cable,1.2);R(-1.9,y+15,3.8,14,COL.cable);
+  c.restore();mark(ok,X-215,by+150,48);
+ }
+ label('Goes in fully and clicks',300,80);label('Stops early: grip\nhits the case',900,90);
+ for(const [t,x,y,tx,ty] of[['Phone',300,235,0,0],['Case',470,600,300+10*17,470+20]]){c.font='700 34px Inter';if(tx){label(t,x,y);c.strokeStyle='#1d1f22';c.lineWidth=4;c.beginPath();c.moveTo(x,y-32);c.lineTo(tx,ty);c.stroke()}else label(t,x,y)}
+ label('This cable is fine',300,840);label('Try a slimmer plug',900,840);bar()}
+};
+
+const OR='#f08c4a',aim=(o,tip,dir)=>{o.quaternion.setFromUnitVectors(V(0,0,1),V(...dir).normalize());o.position.set(...tip);return o};
+const cyl=(r1,r2,h,col,z=0,o)=>{const m=mesh(new T.CylinderGeometry(r2,r1,h,28),col,o);m.rotation.x=Math.PI/2;m.position.z=z+h/2;return m};
+const pliers=()=>{const g=new T.Group();for(const s of[-1,1]){const j=mesh(new T.CylinderGeometry(3.2,1.3,34,4),'#9a9fa6');j.rotation.x=Math.PI/2;j.position.set(s*3.1,0,17);j.rotation.z=0;g.add(j);
+ g.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(s*2,0,40),V(s*7,0,52),V(s*12,0,75),V(s*11,0,105)]),40,3.4,14),'#d62828',{edge:0}))}g.add(at(mesh(new T.CylinderGeometry(7,7,6,32),'#7c8188'),0,0,38));return g};
+const driver=()=>{const g=new T.Group();g.add(at(mesh(new T.BoxGeometry(4,1,6),'#9a9fa6'),0,0,3),cyl(1.7,1.7,40,'#9a9fa6',5),cyl(5,6,38,'#f2b10c',45));return g};
+const tree=(h,lean=0)=>{const g=new T.Group();g.add(cyl(4.6,4.6,.8,OR));g.add(cyl(2.2,1.7,h*.55,OR,.8));for(const a of[-1,1])g.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(0,0,h*.5),V(a*2.4,a*.8,h*.75),V(a*4,a*1.5,h-.3)]),16,1.1,8),OR,{edge:0}));return g};
+const curl=(p,R,a0,a1)=>{const q=p2(p);c.strokeStyle=c.fillStyle=O;c.lineWidth=11;c.beginPath();c.arc(q[0],q[1],R,a0,a1-.35);c.stroke();const e=[q[0]+R*Math.cos(a1),q[1]+R*Math.sin(a1)],t=a1+Math.PI/2-.2;c.beginPath();c.moveTo(...e);c.lineTo(e[0]-34*Math.cos(t-.5),e[1]-34*Math.sin(t-.5));c.lineTo(e[0]-34*Math.cos(t+.5),e[1]-34*Math.sin(t+.5));c.fill()};
+S[8]=()=>{start(V(-40,-120,110),V(0,0,8),26);pane(0);{const m=mesh(geo['ring'],COL.ring);m.rotation.x=Math.PI;m.position.z=10;sc.add(m);for(const [x,y] of[[-32.8,5],[-32.8,-5],[32.8,5],[32.8,-5]]){const d=mesh(new T.SphereGeometry(1.5,20,14),'#f08c4a',{edge:0});d.scale.z=.6;sc.add(at(d,x,y,10.3))}
+ const b=G(cyl(.5,2.2,12,'#f2b10c'),cyl(6,6,26,'#f4f4f2',12),cyl(6.1,6.1,8,'#d62828',20));sc.add(aim(b,[32.8,-5,14],[.12,-.1,1]));cam.fov=52;cam.updateProjectionMatrix();go();label('Ring upside down:\n4 tiny drops of glue',300,90);label('Only at the wide ends',300,835)}
+ start(V(110,-330,260),V(38,4,40),21,V(0,0,1),0,1);cam.fov=23;pane(1);sc.add(body(),installed(5.6,1,0),at(mesh(geo['ring'],COL.ring),40,6,58));go();A3([40,-14,60],[40,-14,37]);label('Turn it over\nand set it in',900,90);label('Let it dry fully',900,835);c.fillStyle='#1d1f22';c.fillRect(W/2-2,0,4,H)};
+const D={
+r1(){start(V(75,-185,-170),V(38,14,-14),30,V(0,0,-1));sc.add(body());for(const [x,y] of[[52,0],[27,14],[54,15]])sc.add(at(tree(24.5),x,y,0));
+ const t=tree(24.5);t.rotation.y=.12;t.position.set(29,1,-27);sc.add(t);sc.add(aim(pliers(),[30.5,1,-20],[-.95,-.12,-.32]));go();
+ A3([44,1,-26],[44,1,-50]);curl([30,1,-34],62,Math.PI*1.05,Math.PI*1.95);label('Grip the trunk,\nrock and twist',900,90);label('Then pull it\nstraight up',340,250);label('Orange = support',930,835)},
+r2(){start(V(105,225,-120),V(42,46,-6),26,V(0,0,-1));sc.add(body());
+ const g=new T.Group();g.add(at(mesh(new T.BoxGeometry(5.8,37,7),OR),0,-18.5,3.5));g.position.set(40,59,-13);g.rotation.x=.36;sc.add(g);
+ sc.add(aim(driver(),[40.5,57.5,-4.5],[.3,.93,-.2]));go();A3([31,58,-14],[31,58,-32]);label('Push the tip under the\nstrip at the back edge',290,810);label('Lift the end, then peel\ntowards the bay',860,90)},
+r3(){start(V(120,-160,-85),V(62,-40,-4),24,V(0,0,-1));sc.add(body());const g=new T.Group();g.add(cyl(4.7,4.7,.7,OR));g.position.set(65,-42,-4.4);g.rotation.y=-.5;sc.add(g);sc.add(aim(driver(),[69.6,-43,-1],[.8,-.25,-.42]));go();
+ A3([60,-42,-10],[60,-42,-22],{w:10});label('Push the tip into the\ngap at the disc’s edge',870,110);label('Tilt it, and the\ndisc pops out',290,130)},
+r4(){start(V(-15,-45,-300),V(0,18,8),25,V(0,1,0));sc.add(body());go();
+ for(const [x,y,z] of[[-56,-.7,28],[-26,-.7,28],[25,6,25],[55,6,25]]){const q=p2([x,y,z]);c.strokeStyle=O;c.lineWidth=6;c.beginPath();c.arc(q[0],q[1],19,0,7);c.stroke()}
+ label('Open channels',600,60);{for(const x of[-41,40]){const q=p2([x,48,0]);c.strokeStyle='#1d1f22';c.lineWidth=4;c.beginPath();c.moveTo(600+(x<0?100:-100),88);c.lineTo(...q);c.stroke()}}
+ label('Keep these openings:\nthe plugs come through',600,720);for(const [x,y,z] of[[-41,2,28],[40,6,25]]){const q=p2([x,y,z]);c.strokeStyle='#1d1f22';c.lineWidth=4;c.beginPath();c.moveTo(600+(x<0?120:-120),670);c.lineTo(...q);c.stroke();c.fillStyle='#1d1f22';c.beginPath();c.arc(q[0],q[1],8,0,7);c.fill()}
+ label('Circled: 4 clear screw holes',600,840)}
+};
+
+const G=(...o)=>{const g=new T.Group();g.add(...o);return g},rot=(o,x,y,z)=>(o.rotation.set(x,y,z),o),tb=(p,R,col,seg=12,cl=false)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q=>V(...q)),cl,'catmullrom',.15),140,R,seg),col,{edge:seg<8?28:0});
+const bolt=L=>{const g=screw(L);for(let z=.6;z<L-.2;z+=.5){const t=mesh(new T.TorusGeometry(1.48,.16,6,28),'#6f757c',{edge:0});t.position.z=z;g.add(t)}return G(rot(at(g,0,0,-L/2+1.5),0,0,0))};
+const spool=col=>{const f=()=>{const m=cyl(50,50,3,'#4a4d52');return m};const a=f(),b=f();b.position.z+=42;const w=cyl(43,43,39,col,3);const h=cyl(14,14,.8,'#ece5dc',45);return G(a,b,w,h)};
+const nut=()=>{const sh=new T.Shape();for(let k=0;k<6;k++){const t=k*Math.PI/3;sh[k?'lineTo':'moveTo'](3.17*Math.cos(t),3.17*Math.sin(t))}sh.closePath();const h=new T.Path();h.absarc(0,0,1.5,0,Math.PI*2,true);sh.holes.push(h);return mesh(new T.ExtrudeGeometry(sh,{depth:2.4,bevelEnabled:false,curveSegments:20}),'#c9a94a')};
+const pan=(L,n)=>{const g=new T.Group();g.add(cyl(1.5,1.5,L,COL.screw),cyl(2.1,2.9,2,COL.screw,-2));for(let z=.6;z<L-.2;z+=.5){const t=mesh(new T.TorusGeometry(1.48,.16,6,28),'#6f757c',{edge:0});t.position.z=z;g.add(t)}for(let k=0;k<n;k++)g.add(at(nut(),0,0,k*2.45));return G(at(g,0,0,-L/2+1))};
+const tap=()=>{const L=9.5,g=new T.Group();g.add(cyl(1.15,1.15,L-2.5,COL.screw),cyl(1.15,.1,2.5,COL.screw,L-2.5),cyl(2.1,2.8,2,COL.screw,-2));for(let z=.7;z<L-1;z+=1.1){const q=z>L-2.5?1.45*(L-z)/2.5+.1:1.42;const t=mesh(new T.CylinderGeometry(q,q,.22,28),'#6f757c',{edge:0});t.rotation.set(Math.PI/2+.12,0,0);t.position.z=z;g.add(t)}return G(at(g,0,0,-L/2+1))};
+const I={
+sA:{o:()=>rot(tap(),0,1.35,0),R:9.5},sB:{o:()=>rot(pan(13,0),0,1.35,0),R:10.5},nuts:{o:()=>{const g=new T.Group();[[0,0],[7.5,1],[3.6,7]].forEach(([x,y],k)=>g.add(rot(at(nut(),x,y,0),0,0,k*.4)));return g},d:[-.3,-1,1.3]},
+n1:{o:()=>rot(pan(13,1),0,1.35,0),R:10.5},n2:{o:()=>rot(pan(13,2),0,1.35,0),R:10.5},
+gun:{o:()=>{const sh=new T.Shape();[[-30,0],[30,0],[34,6],[34,16],[26,20],[-30,20],[-34,14],[-34,4]].forEach((p,k)=>sh[k?'lineTo':'moveTo'](...p));const b=new T.ExtrudeGeometry(sh,{depth:16,bevelEnabled:false});const h=new T.Shape();[[-26,2],[-6,2],[-14,-40],[-34,-40]].forEach((p,k)=>h[k?'lineTo':'moveTo'](...p));const hd=new T.ExtrudeGeometry(h,{depth:14,bevelEnabled:false});const n=mesh(new T.CylinderGeometry(2,7,16,24),'#d0a040');n.rotation.z=-Math.PI/2;n.position.set(41,10,8);const st=mesh(new T.CylinderGeometry(3.6,3.6,34,24),'#f4ead0');st.rotation.z=Math.PI/2;st.position.set(-48,11,8);return G(mesh(b,'#e8590c'),at(mesh(hd,'#2b2e33'),0,0,1),n,st)},d:[.25,.25,1]},
+glue:{o:()=>rot(G(cyl(2.6,.6,9,'#d62828',27),cyl(7,3,5,'#f4f4f2',22),cyl(7,7,22,'#f4f4f2'),cyl(7.15,7.15,10,'#f2b10c',6)),0,.35,0),d:[-.4,-1,.35]},
+m10:{o:()=>rot(bolt(10),0,-1.15,0),R:10,t:'10 mm'},m8:{o:()=>rot(bolt(8),0,-1.15,0),R:10,t:'8 mm'},
+pads:{o:()=>{const g=new T.Group();[[-6.5,-6],[6.5,-6],[-6.5,6],[6.5,6]].forEach(([x,y],k)=>{g.add(at(cyl(5,5,1.8,'#f4f4f2'),x,y,.9),at(cyl(5,5,.25,'#d62828'),x,y,1.95))});return g},d:[-.35,-1,1.1]},
+cable:{o:()=>{const p=[];for(let a=0;a<=Math.PI*4.6;a+=.25)p.push([Math.cos(a)*(24+a*.35),Math.sin(a)*(24+a*.35),a*.5]);const e=p.at(-1),g=G(tb(p,1.9,COL.cable));const pl=(q,dir)=>{const k=plug(18);const w=aim(G(k),q,dir);k.position.z=18;return w};g.add(pl(p[0],[0,-1,.12]),pl(e,[-.95,.3,.1]));return g},d:[-.2,-.8,1.2]},
+power:{o:()=>{const b=rot(mesh(rr(44,48,28,6),'#f4f4f2'),0,0,0),s=k=>at(mesh(rr(9.4,3.6,.6,1.8),'#22252a'),k,0,28);const pin=x=>rot(at(mesh(new T.CylinderGeometry(2.2,2.2,18,20),'#b4b9bf'),x,3,-9),Math.PI/2,0,0);const g=G(b,at(mesh(rr(9.4,3.6,.6,1.8),'#22252a'),0,9,28),at(mesh(rr(9.4,3.6,.6,1.8),'#22252a'),0,-9,28),pin(-9.5),pin(9.5));return g},d:[1,-.75,.75]},
+blue:{o:()=>spool('#1d4fd0'),d:[-.8,-.75,.75]},white:{o:()=>spool('#ffffff'),d:[-.8,-.75,.75]},
+hex:{o:()=>{const p=[[-26,0,0],[-10,0,0],[10,0,0],[22,0,0],[25.5,.4,0],[27,3,0],[27,8,0],[27,17,0]];return G(tb(p,1.8,'#5b6066',6))},d:[-.25,-.7,1.2],t:'2.5 mm'},
+pliers:{o:()=>rot(G(rot(pliers(),Math.PI/2,0,0)),0,0,-.7),d:[0,-.35,1]},
+cutters:{o:()=>{const g=new T.Group();for(const s of[-1,1]){const j=mesh(new T.CylinderGeometry(6.5,1.2,17,4),'#9a9fa6');j.rotation.x=Math.PI/2;j.position.set(s*4,0,9);g.add(j,tb([[s*3,0,24],[s*9,0,36],[s*14,0,60],[s*11,0,92]],3.8,'#1f8a3b'))}g.add(at(cyl(8,8,7,'#7c8188',-3.5),0,0,0));const h=g.children.at(-1);h.rotation.x=0;h.position.set(0,3.5,20);return rot(G(rot(g,Math.PI/2,0,0)),0,0,-.7)},d:[0,-.35,1]},
+flat:{o:()=>rot(driver(),0,1.2,0),d:[.1,-1,.55]},
+glasses:{o:()=>{const g=new T.Group();for(const s of[-1,1]){const p=[];for(let a=0;a<6.28;a+=.3)p.push([s*33+27*Math.cos(a)*(1-.08*Math.sin(a)),0,19*Math.sin(a)]);g.add(tb(p,2.2,'#2b2e33',12,true));const l=mesh(rr(48,33,1,15),'#a9d8f5',{op:.55,edge:0});l.rotation.x=Math.PI/2;l.position.set(s*33,0,0);g.add(l,tb([[s*59,0,6],[s*63,10,7],[s*63,60,7],[s*62,90,6],[s*60,105,-8]],2.2,'#2b2e33'))}g.add(tb([[-7,0,4],[0,-2,8],[7,0,4]],2.2,'#2b2e33'));return g},d:[-.45,-1,.5]},
+ruler:{o:()=>{const g=G(mesh(new T.BoxGeometry(110,24,2),'#f7d25c'));for(let k=0;k<=50;k++){const h=k%10==0?11:k%5==0?8:5;g.add(at(mesh(new T.BoxGeometry(.5,h,.3),'#1d1f22',{edge:0}),-50+k*2,12-h/2,1.1))}return rot(g,0,0,.5)},d:[0,-.55,1]},
+pick:{o:()=>{const w='#d9a866';return rot(G(cyl(1.1,1.1,44,w,-22,{edge:60}),cyl(1.1,.12,11,w,22,{edge:60}),cyl(.12,1.1,11,w,-33,{edge:60})),0,1.25,0)},d:[.2,-1,.6]}
+};
+window.icon=k=>{const it=I[k];const U=k=='gun'?V(0,1,0):V(0,0,1);const o=it.o(),bx=new T.Box3().setFromObject(o),ce=bx.getCenter(V(0,0,0)),sp=bx.getSize(V(0,0,0)).length()/2;const R=it.R||sp,d=V(...(it.d||[.15,-1,.45])).normalize(),D=R/Math.sin(12*Math.PI/180)*(it.t?1:1.04);
+ const t=ce.clone();start(ce.clone().add(d.multiplyScalar(D)),t,24,U);cam.near=.1;cam.updateProjectionMatrix();sc.add(o);go();
+ if(it.t){c.font='700 150px Figtree,Inter,Arial,sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#1d1f22';c.fillText(it.t,600,840)}};
+window.icons=Object.keys(I);
+window.step=i=>(S[i]||C[i]||D[i])();
+</script>

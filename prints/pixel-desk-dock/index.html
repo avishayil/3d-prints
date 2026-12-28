@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel desk dock</title>
+<meta name="claude:search" content="Interactive 3D preview and build guide for a 3D-printable USB-C charging dock for a phone and earbuds, dark blue with a white world map. Turn it, pull it apart, try filament colours, download the two print plates, tick off a list of parts and tools, follow the illustrated fit checks, support removal and assembly, and see how the design changed along the way.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#1d1f22,#f1efec);--desk:light-dark(#d9d1c7,#2a2724);--line:light-dark(#1d1f2230,#ffffff30);--glow:light-dark(#0072c6,#4dbbff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:700}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:18px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap"></head><body>
+<style>
+.top{background:var(--desk)}.top p{max-width:62ch;margin:10px 0 0}
+#view{position:relative;height:min(66vh,620px);min-height:400px;background:#766c61;overflow:hidden}
+#view canvas{display:block;touch-action:pan-y}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:10px 28px;padding:16px max(5vw,16px);background:var(--desk)}
+.set{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.set span{margin-right:4px}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sw{width:44px;padding:0;border-radius:50%}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+</style>
+<header class="top band" style="padding-bottom:22px"><div class="in"><p id="home" hidden style="margin:0 0 12px"><a href="../../" style="color:inherit">All 3D prints</a></p><h1>Pixel desk dock</h1><p>A drop-on USB-C dock for a phone and earbuds, with their cases on. It’s made for a Pixel 10 Pro and Pixel Buds Pro 2, and takes almost any USB-C phone. Drag to turn it. The mat and monitor stand are only there for scale.</p></div></header>
+<div id="view"><div id="load">Loading the 3D model…</div></div>
+<div class="bar">
+<div class="set" id="views"><button id="v-front">Front</button><button id="v-rear">Rear</button><button id="v-under">Underneath</button></div>
+<div class="set"><button id="t-dev" aria-pressed="true">Devices</button><button id="t-apart" aria-pressed="false">Pull apart</button><button id="t-desk" aria-pressed="true">Desk</button></div>
+<div class="set" id="c-body"><span>Body</span></div><div class="set" id="c-acc"><span>Accent</span></div>
+</div>
+<style>
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}.facts b{display:block;font-size:clamp(26px,3.4vw,40px);line-height:1.1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px 56px}ol,ul{padding-left:1.2em;margin:14px 0 0}li{margin-bottom:9px;max-width:64ch}
+.navy{background:#0a2989;color:#fff}
+@media(max-width:760px){.facts{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+</style>
+<section class="band navy"><div class="in facts">
+<div><b>166 × 118 mm</b>footprint</div><div><b>181 mm</b>tall with a Pixel 10 Pro on; the backrest is 123 mm</div><div><b>86 × 17 mm</b>largest cased phone, width by thickness</div><div><b>56 × 32 mm</b>largest cased buds at their base, width by thickness</div></div></section>
+
+<style>
+.buy{list-style:none;padding:0;margin:20px 0}.buy li{max-width:none;margin:0;border-top:1px solid var(--line)}
+.buy label{display:grid;grid-template-columns:28px 96px 60px minmax(0,1fr) minmax(0,1.3fr);gap:4px 18px;padding:12px 0;cursor:pointer;align-items:center}
+.buy img{display:block;width:96px;height:96px;border-radius:10px;background:#ece5dc}
+.buy input{width:22px;height:22px;margin:2px 0;accent-color:#0a2989}.buy strong{font-size:18px}.buy .q{font-weight:700;font-size:18px}
+.buy input:checked~*{opacity:.5}
+@media(max-width:760px){.buy label{grid-template-columns:26px 88px minmax(0,1fr);gap:0 14px;align-items:start}.buy img{width:88px;height:88px;grid-row:1/4;grid-column:2}.buy .q,.buy strong,.buy .n{grid-column:3}.buy .q{font-size:15px}}
+</style>
+<section class="band" id="order"><div class="in"><h2>Parts and tools</h2>
+<p style="max-width:65ch;margin:10px 0 0">Tick what you already have. For the parts, the sizes matter more than the brand.</p>
+<h3 style="margin-top:28px">Parts</h3><ul class="buy" id="buy" style="margin-top:10px"></ul><h3>Tools</h3><ul class="buy" id="tools" style="margin-top:10px"></ul>
+<p style="max-width:65ch;margin:0 0 20px"><b>Can’t find short M3 screws?</b> Cut longer ones to length, or use 2.9 × 9.5 mm self-tapping screws. Use a screwdriver that matches the heads.</p>
+<button id="copy">Copy what’s left to buy</button> <span id="copied" role="status"></span>
+</div></section>
+
+<style>
+.plate{border-top:6px solid #0a2989;padding-top:18px}.plate p{margin:8px 0}.plate dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;margin:16px 0}.plate dt{font-weight:700}.plate dd{margin:0}
+.go{background:#0a2989;color:#fff;border-color:#0a2989}
+</style>
+<section class="band" style="background:var(--desk)" id="print"><div class="in"><h2>Print the small parts first, then the dock</h2>
+<div class="two" style="margin-top:26px">
+<div class="plate"><h3>Plate A: small parts</h3><p>Two plug holders and the buds ring. About 20 g.</p>
+<button class="go" id="dl-a">Download plate A (.3mf)</button>
+<dl><dt>Blue PLA</dt><dd>both plug holders, collars facing up</dd><dt>White PLA</dt><dd>buds ring</dd><dt>Supports</dt><dd>off</dd><dt>Wall loops</dt><dd>4, so the screws grip</dd></dl></div>
+<div class="plate"><h3>Plate B: the dock</h3><p>Body and map in one piece. About 160 g with supports, and a little under 4 hours.</p>
+<button class="go" id="dl-b">Download plate B (.3mf)</button>
+<dl><dt>Blue PLA</dt><dd>dock body</dd><dt>White PLA</dt><dd>world map, 0.6 mm deep</dd><dt>Supports</dt><dd>on, tree (auto), 30°, on build plate only</dd><dt>Wall loops</dt><dd>3</dd></dl></div></div>
+<p id="dlmsg" role="status" style="min-height:1.5em;margin:12px 0 0"></p>
+<div class="two" style="margin-top:20px">
+<div><h3>In Bambu Studio, for both plates</h3><ol>
+<li>Choose your printer, a 0.4 mm nozzle and the Textured PEI plate. This one was printed on a Bambu Lab X2D with an AMS 2 Pro, using the <b>0.20mm Standard</b> profile.</li>
+<li>Load blue and white PLA, and match each one to its colour if asked. Don’t use TPU: the backrest would bend.</li>
+<li>Set the wall loops under Strength and leave infill at 15%. Set the supports under Support.</li>
+<li>Leave the parts as they are placed. The empty back half of plate B is for the wipe tower.</li>
+<li>Slice. Go ahead only if Filament Grouping lists just the two PLA spools and there are no orange warnings.</li></ol></div>
+<div><h3>After plate B</h3><ul><li>Let the plate cool before you lift the dock off.</li><li>Take all the supports out, as shown under <a href="#supports" style="color:inherit">Take the supports out</a>.</li></ul><h3 style="margin-top:28px">Other formats</h3><p style="margin:10px 0 0">The STL and STEP files and the CAD source are <a href="https://github.com/avishayil/3d-prints/tree/main/prints/pixel-desk-dock" style="color:inherit">on GitHub</a>.</p></div></div>
+</div></section>
+<style>
+.steps{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:40px 32px}.steps li{margin:0;max-width:none}
+.steps img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:10px;background:#ece5dc}.steps h3{margin:16px 0 6px;font-size:20px}.steps p{margin:0;max-width:60ch}
+.steps .tip{background:#0a2989;color:#fff;border-radius:10px;padding:clamp(20px,3vw,36px);align-self:start}.steps .tip h3{margin-top:0}.steps .tip p+p{margin-top:14px}
+@media(max-width:620px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="fit"><div class="in"><h2>Check the fit before you print the dock</h2><p style="margin:10px 0 0;max-width:65ch">You need plate A, your two cables, your phone and your buds. No screws yet.</p><ol class="steps"><li><img src="images/steps/check_a.jpg" width="1200" height="900" loading="lazy" alt="The white ring, the phone plug holder with a leaning collar and the buds plug holder with a straight collar."><h3>Know your three parts</h3><p>The ring centres the buds’ case. The holder with the leaning collar is for the phone, and the one with the straight collar is for the buds.</p></li>
+<li><img src="images/steps/check_b.jpg" width="1200" height="900" loading="lazy" alt="Left, wrong: the metal tip comes out on the flat side of the holder. Right, correct: it comes out of the raised collar."><h3>Try each cable in its holder</h3><p>Push the plug in from the flat side, so the metal tip comes out of the raised collar. It should slide through without force.</p></li>
+<li><img src="images/steps/check_c.jpg" width="1200" height="900" alt="Left: buds in a case going into the ring. Right: seen from below, with the port in the middle of the ring."><h3>Drop the buds into their ring</h3><p>Keep the rugged case on and the charging port down. It should drop in without force. From below, the port should sit in the middle. A little play is fine.</p></li><li><img src="images/steps/check_d.jpg" width="1200" height="900" alt="Left: the grip passes through the case opening and the plug goes in fully. Right: the grip hits the case and the plug stops early."><h3>Plug the cable into your cased phone</h3><p>It should go in fully, click and start charging. Do the same with the buds. If the plastic grip hits the case first, use a cable with a slimmer plug.</p></li></ol><p style="margin:32px 0 0;max-width:65ch"><b>If all of it fits, print plate B.</b> If the buds’ case doesn’t fit the ring, change the ring’s size in the CAD source first.</p></div></section>
+<section class="band" id="supports" style="background:var(--desk)"><div class="in"><h2>Take the supports out</h2><p style="margin:10px 0 0;max-width:65ch">About 10 minutes, with long-nose pliers, a small flat screwdriver and a toothpick. Wear safety glasses, because pieces can fly.</p><ol class="steps"><li><img src="images/steps/remove_r0.jpg" width="1200" height="900" alt="Photo of the printed underside with the supports in the bays, cable channels and corner recesses marked."><h3>What has to come out</h3><p>Tree supports in both square bays, a strip in each cable channel and a thin disc in each of the four round recesses.</p></li><li><img src="images/steps/remove_r1.jpg" width="1200" height="900" alt="Pliers twisting an orange tree support out of a cable bay."><h3>Twist out the trees</h3><p>Lay the dock upside down on a towel, with the backrest over the table edge. Grip a trunk just below its round base, rock it until it cracks, then twist and pull it straight up. Scrape any bumps off the bay’s roof so the holders sit flat.</p></li><li><img src="images/steps/remove_r2.jpg" width="1200" height="900" alt="A screwdriver lifting the end of an orange strip out of a cable channel."><h3>Peel out the channel strips</h3><p>Push the screwdriver under the strip at the back edge and lift. Grip the loose end with the pliers and peel it towards the bay. Pieces are fine, as long as the groove ends up open all the way.</p></li><li><img src="images/steps/remove_r3.jpg" width="1200" height="900" alt="A screwdriver tilting a thin orange disc out of a round recess."><h3>Pop out the corner discs</h3><p>Push the tip into the gap at the edge and tilt. The disc is less than 1 mm thick, so it pops out or crumbles. The sticky pads go here.</p></li><li><img src="images/steps/remove_r4.jpg" width="1200" height="900" alt="The clean underside with open channels, two openings and four circled screw holes."><h3>Check the clean underside</h3><p>Both channels are open, both openings are clear, and you can see two screw holes in each bay. Clear blocked holes with a toothpick.</p></li><li class="tip"><h3>If a piece won’t move</h3><p>Wiggle it more instead of pulling harder, or cut a thick trunk in half with side cutters.</p><p>Pry against the support, not the dock’s thin edges, and keep your other hand out of the screwdriver’s path.</p><p>Don’t use a lighter or hair dryer: PLA softens and warps. Pale marks are normal and stay hidden.</p></li></ol></div></section>
+<section class="band" id="build" style="border-top:1px solid var(--line)"><div class="in"><h2>Put it together</h2><p style="margin:10px 0 0;max-width:65ch">You need the hex key, six screws, four pads, superglue, your two cables, and the phone and buds in their cases. Take all the supports out first. Orange arrows show what moves.</p><ol class="steps">
+<li><img src="images/steps/step1.jpg" width="1200" height="900" loading="lazy" alt="Cut-away view: the plug is fully inside the cased buds, the holder’s collar touches the case, and an arrow shows the side screw to tighten."><h3>1. Set each plug’s height</h3><p>Nothing to measure: the device sets the height. Put the plug through its holder from below and push it all the way into the cased phone or buds, so it charges. Slide the holder up until its collar touches the case. Tighten the M3 × 8 side screw until the plug can’t slip, but don’t crush it. Then unplug the device.</p></li>
+<li><img src="images/steps/step2.jpg" width="1200" height="900" alt="The dock upside down, with both holders going into their bays and four M3 × 10 screws above them."><h3>2. Screw the holders under the dock</h3><p>Turn the dock over. The holder with the leaning collar goes on the phone side. Guide it in at the angle of the backrest. Fit each one with its side screw facing the cable channel, and use two M3 × 10 screws. Leave them slightly loose for now.</p></li>
+<li><img src="images/steps/step3.jpg" width="1200" height="900" alt="The underside of the dock with both cables running through their channels and out of the back."><h3>3. Lay the cables in their channels</h3><p>Bend each cable gently towards the back and press it into its channel, so nothing sticks out below the base.</p></li>
+<li><img src="images/steps/step4.jpg" width="1200" height="900" alt="A white oval ring being pressed into the pocket on the right of the dock."><h3>4. Drop in the white ring</h3><p>Turn the dock upright. It sits loosely for now, and that’s intended. You glue it in step 8, once you know everything fits.</p></li>
+<li><img src="images/steps/step5.jpg" width="1200" height="900" loading="lazy" alt="Side view cut through the dock: the collar supports the phone’s case, and the plug’s grip reaches through the opening in the case."><h3>5. Check both collars</h3><p>Look from above. The phone collar should end level with the seat, and the buds collar about 1 mm above the pocket floor. If one sits lower, push its holder fully up into the bay.</p></li>
+<li><img src="images/steps/step6.jpg" width="1200" height="900" alt="Left: the phone and buds being lowered onto the dock. Right: the underside, with the phone holder’s slide direction and the four screws to tighten marked."><h3>6. Line everything up, then tighten</h3><p>Lower the phone and buds onto their plugs. The phone holder slides about 1.5 mm each way to meet the port. With both still plugged in, lay the dock on its side on something soft and tighten the four screws.</p></li>
+<li><img src="images/steps/step7.jpg" width="1200" height="900" alt="The underside of the dock with four round adhesive pads going into the corner recesses."><h3>7. Stick the dock down</h3><p>Take the devices off. Put a pad in each of the four round recesses, peel the backing and press the dock onto a clean desk.</p></li>
+<li><img src="images/steps/step8.jpg" width="1200" height="900" alt="Left: the white ring upside down with four small drops of glue on its wide ends. Right: the ring being set into the dock’s pocket."><h3>8. Glue the ring in</h3><p>Do this last, once the buds have charged on the dock with no problems. Unplug the charger, take the buds off and lift out the ring. Put four tiny drops of superglue on its underside, only at the wide ends and away from the plug opening. Set it in the pocket and let it dry as long as the glue’s label says before you put the buds back. Use it with a window open, and keep it off your skin and the plug.</p></li>
+<li class="tip" style="grid-column:1/-1"><h3>Using it</h3><p>Lift each device straight up along its plug. USB-C grips harder than the dock weighs, so without the pads you will need a second hand on the dock.</p><p>If you change the phone, a case or a cable, repeat steps 1 and 6 for that holder.</p></li>
+</ol></div></section>
+<section class="band" id="story" style="background:var(--desk)"><div class="in"><h2>How the design changed</h2><p style="margin:10px 0 0;max-width:65ch">Printed over two days in December 2026. The files above are the final versions.</p><ol class="steps">
+<li><img src="images/photos/1_first_test_parts.jpg" width="1200" height="900" loading="lazy" alt="Photo of two white rings and two flat blue plug holders on a desk mat."><h3>1. First test parts</h3><p>Small parts came first, to check the fit cheaply. The rings were about 15 mm too long, because the case’s dimensions had been swapped.</p></li>
+<li><img src="images/photos/2_new_ring.jpg" width="1200" height="900" loading="lazy" alt="Photo of earbuds in a black rugged case sitting inside the new white ring, seen from the port side."><h3>2. A ring that fits</h3><p>The new ring was sized from photos of the case. It has a little play, so it gets glued in at the end.</p></li>
+<li><img src="images/photos/3_printed_dock.jpg" width="1200" height="900" loading="lazy" alt="Photo of the printed blue dock with a white world map outline."><h3>3. The dock</h3><p>Printed in one piece with the map inlaid in white. The supports come out from underneath.</p></li>
+<li><img src="images/photos/4_plug_too_low.jpg" width="1200" height="900" loading="lazy" alt="Photo of a USB-C plug sitting low in the opening of the buds pocket."><h3>4. Plugs too low</h3><p>With the cases on, the phone didn’t connect and the buds connected too lightly to charge. The flat holders couldn’t hold these cables any higher.</p></li>
+<li><img src="images/photos/5_charging_height.jpg" width="1200" height="900" loading="lazy" alt="Photo of a cable plugged fully into the cased buds, with the flat holder around the plug."><h3>5. Finding the right height</h3><p>Plugging the cable in by hand showed how much of the grip has to go inside the case.</p></li>
+<li class="tip"><h3>6. New holders, and it charges</h3><p>The final holders clamp the plug higher and have a raised collar that sets the height against the case. The dock, ring and cables stayed the same.</p><p>In total, about 200 g of PLA went into the project, and about 180 g of that is in the finished dock.</p></li>
+</ol></div></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="model.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),box=$('view'),T=THREE;
+const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+box.append(r.domElement);
+const sc=new T.Scene();sc.background=new T.Color('#766c61');
+const pm=new T.PMREMGenerator(r);sc.environment=pm.fromScene(new T.RoomEnvironment(),.04).texture;
+const cam=new T.PerspectiveCamera(32,1,10,4000);cam.up.set(0,0,1);
+const oc=new T.OrbitControls(cam,r.domElement);oc.enableZoom=true;oc.minDistance=220;oc.maxDistance=1100;
+const sun=new T.DirectionalLight('#fff3e0',1.5);sun.position.set(-190,-230,420);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-320,right:320,top:320,bottom:-320,far:1000});sun.shadow.bias=-.0006;sun.shadow.normalBias=.6;sc.add(sun);
+const low=new T.DirectionalLight('#dfe9ff',1.1);low.position.set(-150,-200,-300);sc.add(low);
+const mat=(c,o={})=>new T.MeshStandardMaterial({color:new T.Color(c).convertSRGBToLinear(),roughness:.72,metalness:.02,envMapIntensity:.55,...o});
+const mB=mat('#0a2989'),mA=mat('#f4f4f2');
+const b64=(s,A)=>new A(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+const add=(g,m,p=sc)=>{const x=new T.Mesh(g,m);x.castShadow=x.receiveShadow=true;p.add(x);return x};
+const part={};
+for(const [n,[v,f]] of Object.entries(MODEL)){
+  const q=b64(v,Int16Array),i=b64(f,Uint16Array),p=new Float32Array(i.length*3);
+  for(let k=0;k<i.length;k++)for(let a=0;a<3;a++)p[k*3+a]=q[i[k]*3+a]/100;
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.computeVertexNormals();
+  part[n]=add(g,n=='map'||n=='ring'?mA:mB);
+}
+const rr=(w,h,d,rad,bev=0)=>{const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+rad,y);s.lineTo(x+w-rad,y);s.absarc(x+w-rad,y+rad,rad,-Math.PI/2,0);s.lineTo(x+w,y+h-rad);s.absarc(x+w-rad,y+h-rad,rad,0,Math.PI/2);s.lineTo(x+rad,y+h);s.absarc(x+rad,y+h-rad,rad,Math.PI/2,Math.PI);s.lineTo(x,y+rad);s.absarc(x+rad,y+rad,rad,Math.PI,Math.PI*1.5);return new T.ExtrudeGeometry(s,{depth:d-2*bev,bevelEnabled:bev>0,bevelSize:bev,bevelThickness:bev,bevelOffset:-bev,bevelSegments:4,curveSegments:20}).translate(0,0,bev)};
+// phone, local: x across, y up the phone, z out of the screen
+const dev=new T.Group();sc.add(dev);
+const ph=new T.Group(),A=70*Math.PI/180;
+ph.matrixAutoUpdate=false;ph.matrix.makeBasis(new T.Vector3(1,0,0),new T.Vector3(0,Math.cos(A),Math.sin(A)),new T.Vector3(0,-Math.sin(A),Math.cos(A))).setPosition(-41,10,34);
+dev.add(ph);
+add(rr(75,156,11,12,2),mat('#3c4148',{roughness:.6}),ph).position.set(0,78,.2);
+const cv=document.createElement('canvas');cv.width=560;cv.height=1220;const c=cv.getContext('2d');
+const gr=c.createLinearGradient(0,0,0,1220);gr.addColorStop(0,'#07131f');gr.addColorStop(1,'#0d4d85');c.fillStyle=gr;c.fillRect(0,0,560,1220);
+c.fillStyle='#fff';c.textAlign='center';c.font='600 190px Figtree,sans-serif';c.fillText('23',280,430);c.fillText('14',280,610);c.font='32px Figtree,sans-serif';c.fillText('Charging',280,1080);c.beginPath();c.arc(280,46,13,0,7);c.fillStyle='#000';c.fill();
+const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;
+const sg=rr(68,148,.4,9),uv=sg.attributes.uv,po=sg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(po.getX(i)+34)/68,(po.getY(i)+74)/148);
+add(sg,new T.MeshBasicMaterial({map:tx,toneMapped:false}),ph).position.set(0,78,11.1);
+add(rr(66,22,3,11,.8),mat('#16181b',{roughness:.3}),ph).position.set(0,128,-2.8);
+// buds in a rugged case
+const bu=new T.Group();bu.position.set(40,6,31);dev.add(bu);
+const bc=mat('#1f2124',{roughness:.85});
+add(rr(51,30,16,14.8,1.5),bc,bu);add(rr(55,32,22,15.5),bc,bu).position.z=16;add(rr(57,33.5,28,16,3),mat('#2a2d31',{roughness:.85}),bu).position.z=38;
+const pl=add(rr(22,22,2,1.5,.5),mat('#0f1012',{roughness:.4}),bu);pl.rotation.x=Math.PI/2;pl.position.set(0,-15.4,25);
+add(rr(10,9,4,3),bc,bu).position.set(31.5,0,34);const ri=add(new T.TorusGeometry(9,1.5,12,40),mat('#8b8f94',{metalness:.6,roughness:.4}),bu);ri.scale.y=1.5;ri.rotation.x=Math.PI/2;ri.position.set(35.5,0,27);
+// cables and plugs
+const cab=mat('#e7e4de',{roughness:.5}),shell=mat('#c9ccd0',{metalness:.9,roughness:.3});const cg=new T.Group();sc.add(cg);
+const tube=p=>add(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q=>new T.Vector3(...q))),60,1.8,10),cab,cg);
+tube([[-41,-5,13],[-41,-4,5],[-41,8,3],[-41,30,3],[-41,60,2.5],[-30,110,2],[-34,170,2]]);tube([[40,6,12],[40,8,5],[40,18,3],[40,40,3],[40,62,2.5],[22,110,2],[14,170,2]]);
+const pg=new T.Group();pg.matrixAutoUpdate=false;pg.matrix.copy(ph.matrix);cg.add(pg);
+add(rr(12,6.6,21,2.8),cab,pg).geometry.rotateX(-Math.PI/2).translate(0,-19,5.6);add(rr(8.3,2.5,6.6,1.2),shell,pg).geometry.rotateX(-Math.PI/2).translate(0,2,5.6);
+{const g=pg.children[0];g.geometry.computeBoundingBox();const h=g.geometry.boundingBox;g.position.y=2-h.max.y;const s=pg.children[1];s.geometry.computeBoundingBox();s.position.y=2-s.geometry.boundingBox.min.y}
+add(rr(12,6.6,21,2.8),cab,cg).position.set(40,6,13);add(rr(8.3,2.5,6.6,1.2),shell,cg).position.set(40,6,33);
+// desk
+const desk=new T.Group();sc.add(desk);
+const top=add(new T.BoxGeometry(3000,3000,10),mat('#71685d',{roughness:.95,envMapIntensity:.35}),desk);top.position.z=-5.1;
+const mt=document.createElement('canvas');mt.width=2048;mt.height=768;const m=mt.getContext('2d');m.fillStyle='#24262b';m.fillRect(0,0,2048,768);
+{ // the coastline from the dock itself, blown up on the mat
+ const [v,f]=MODEL.map,q=b64(v,Int16Array),i=b64(f,Uint16Array);const X=k=>1024+q[k*3]/100*15,Y=k=>400-(q[k*3+1]/100+38)*15;
+ m.fillStyle='#1688e6';m.shadowColor='#1ea7ff';m.shadowBlur=34;m.beginPath();
+ for(let k=0;k<i.length;k+=3)if(q[i[k]*3+2]>1390&&q[i[k+1]*3+2]>1390&&q[i[k+2]*3+2]>1390){m.moveTo(X(i[k]),Y(i[k]));m.lineTo(X(i[k+1]),Y(i[k+1]));m.lineTo(X(i[k+2]),Y(i[k+2]));m.closePath()}
+ m.fill();m.fill()}
+const mx=new T.CanvasTexture(mt);mx.encoding=T.sRGBEncoding;mx.anisotropy=8;
+const pad=add(new T.PlaneGeometry(800,300),new T.MeshStandardMaterial({map:mx,roughness:.95,envMapIntensity:.4}),desk);pad.position.set(-40,-222,1.5);
+const foot=add(rr(110,95,34,16,4),mat('#17181a'),desk);foot.position.set(-160,62,0);add(new T.CylinderGeometry(17,17,300,32),mat('#17181a'),desk).position.set(-160,70,150);desk.children.at(-1).rotation.x=Math.PI/2;
+const tw=add(rr(64,86,9,30,2),mat('#4a4d52',{metalness:.4}),desk);tw.position.set(137,40,0);add(rr(46,72,220,20,2),mat('#22242a',{roughness:.4}),desk).position.set(137,40,8);
+// behaviour
+let raf=0;const draw=()=>{raf=0;r.render(sc,cam)},go=()=>raf||=requestAnimationFrame(draw);oc.addEventListener('change',go);
+const st={dev:true,apart:false,desk:true};
+function sync(){const a=st.apart;dev.visible=st.dev&&!a;cg.visible=!a;desk.visible=st.desk&&!a;
+ part.ring.position.z=a?34:0;
+ part['holder-phone'].position.z=a?-80:0;part['holder-buds'].position.z=a?-80:0;part.map.position.z=a?16:0;
+ for(const k in st)$('t-'+k).setAttribute('aria-pressed',st[k]);go()}
+const V={front:[-190,-560,330,72],rear:[230,560,300,60],under:[-90,-190,-330,30],apart:[-120,-400,170,48]};
+function view(k){const [x,y,z,t]=V[k],s=Math.max(1,1.12/cam.aspect);oc.target.set(0,0,t);cam.position.set(x*s,y*s,(z-t)*s+t);if(k=='under'&&st.desk){st.desk=st.dev=false;sync()}oc.update();go()}
+for(const k of ['front','rear','under'])$('v-'+k).onclick=()=>view(k);
+for(const k in st)$('t-'+k).onclick=()=>{st[k]=!st[k];if(k=='apart')view(st.apart?'apart':'front');sync()};
+const sw=(id,mt,list)=>list.forEach(([n,h],i)=>{const b=document.createElement('button');b.className='sw';b.id=id+i;b.style.background=h;b.title=n;b.ariaLabel=n;b.setAttribute('aria-pressed',!i);b.onclick=()=>{mt.color.set(h).convertSRGBToLinear();$(id).querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',e==b));go()};$(id).append(b)});
+sw('c-body',mB,[['Blue PLA','#0a2989'],['White PLA','#f4f4f2'],['Charcoal','#1e2023'],['Space grey','#6d6f74']]);
+sw('c-acc',mA,[['White PLA','#f4f4f2'],['Blue PLA','#0a2989'],['Yellow','#f2b10c'],['Glow blue','#0f8df0']]);
+let first=1;const size=new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();if(first){first=0;view('front')}go()});size.observe(box);
+$('load').remove();sync();
+}
+</script><script>
+{
+const $=i=>document.getElementById(i);
+const buy=[
+['m10','4 ×','M3 × 10 mm screws','Socket head (hex), steel. They fix the two plug holders under the dock.'],
+['m8','2 ×','M3 × 8 mm screws','Socket head (hex), steel. They clamp the plugs in their holders. A mixed M3 kit often has both lengths.'],
+['pads','4 ×','Double-sided pads, 10 mm round','1.5 to 2 mm thick, because the recesses are 0.8 mm deep. A removable type is kinder to the desk.'],
+['glue','1 ×','Superglue','A few drops, to fix the white ring once everything works.'],
+['cable','2 ×','USB-C cables with straight plugs','Plastic grip up to 12.5 mm wide and 7 mm thick, and about 17 mm long. It has to reach the port through the case. Cable up to 6 mm thick.'],
+['power','1 ×','USB-C charger with two ports','At least 30 W with PPS on the phone’s port. Any second port is enough for the buds.'],
+['blue','165 g','Blue PLA','For the dock body and plug holders.'],
+['white','15 g','White PLA','For the map, the ring and the colour changes.']];
+const tools=[
+['hex','1 ×','2.5 mm hex key','Fits M3 socket head screws. Most M3 kits include one.'],
+['pliers','1 ×','Long-nose pliers','To twist and pull the supports out of the two cable bays.'],
+['flat','1 ×','Small flat screwdriver','About 3 mm wide. To pry out the strips in the cable channels and the discs in the corner recesses.'],
+['glasses','1 ×','Safety glasses','Support pieces can snap off and fly.'],
+['pick','1 ×','Toothpick','To clear the four small screw holes in the bays.'],
+['cutters','1 ×','Small side cutters (optional)','For any support that is too thick to snap.']];
+let have={};try{have=JSON.parse(localStorage.getItem('dock-have'))||{}}catch{}
+const rows=l=>l.map(([i,q,n,d])=>`<li><label><input type="checkbox" id="b-${i}" ${have[i]?'checked':''}><img src="images/items/${i}.jpg" width="288" height="288" alt=""><span class="q">${q}</span><strong>${n}</strong><span class="n">${d}</span></label></li>`).join('');$('buy').innerHTML=rows(buy);$('tools').innerHTML=rows(tools);
+$('buy').onchange=$('tools').onchange=e=>{have[e.target.id.slice(2)]=e.target.checked;try{localStorage.setItem('dock-have',JSON.stringify(have))}catch{}$('copied').textContent=''};
+$('copy').onclick=async()=>{const l=[...buy,...tools].filter(b=>!have[b[0]]);try{if(l.length)await navigator.clipboard.writeText(l.map(b=>`${b[1]} ${b[2]}. ${b[3]}`).join('\n'));$('copied').textContent=l.length?'Copied':'Nothing left to buy'}catch{$('copied').textContent='Copying is blocked here. Select the list instead.'}};
+// print files, built from the same model shown above
+const dec=(s,A)=>new A(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+const P={a:[['holder-phone','plug holder, phone - BLUE',0,[104,28]],['holder-buds','plug holder, buds - BLUE',0,[152,28]],['ring','buds ring - WHITE',1,[128,64]]],
+b:[['body','dock body - BLUE',0],['map','world map - WHITE',1]]};
+function model(k){
+ let o='<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">Pixel desk dock</metadata><resources><basematerials id="1"><base name="Blue PLA" displaycolor="#0A2989"/><base name="White PLA" displaycolor="#FFFFFF"/></basematerials>',items='';
+ P[k].forEach(([n,name,c,at],i)=>{
+  const v=Array.from(dec(MODEL[n][0],Int16Array)),f=dec(MODEL[n][1],Uint16Array),id=i+2,out=[];
+  let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];v.forEach((x,j)=>{lo[j%3]=Math.min(lo[j%3],x);hi[j%3]=Math.max(hi[j%3],x)});
+  const s=at?[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]]:[0,0,0];
+  for(let j=0;j<v.length;j+=3)out.push(`<vertex x="${(v[j]-s[0])/100}" y="${(v[j+1]-s[1])/100}" z="${(v[j+2]-s[2])/100}"/>`);
+  o+=`<object id="${id}" name="${name}" type="model" pid="1" pindex="${c}"><mesh><vertices>${out.join('')}</vertices><triangles>`;
+  const t=[];for(let j=0;j<f.length;j+=3)t.push(`<triangle v1="${f[j]}" v2="${f[j+1]}" v3="${f[j+2]}"/>`);
+  o+=t.join('')+'</triangles></mesh></object>';
+  if(at)items+=`<item objectid="${id}" transform="1 0 0 0 1 0 0 0 1 ${at[0]} ${at[1]} 0"/>`;
+ });
+ if(k=='b'){o+='<object id="20" name="dock" type="model"><components><component objectid="2"/><component objectid="3"/></components></object>';items='<item objectid="20" transform="1 0 0 0 1 0 0 0 1 128 72 0"/>'}
+ return o+`</resources><build>${items}</build></model>`}
+const tab=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc=b=>{let c=~0;for(const x of b)c=tab[(c^x)&255]^(c>>>8);return ~c>>>0};
+function pack(files){const E=new TextEncoder(),out=[],dir=[];let at=0,dl=0;
+ for(const [n,t] of files){const nm=E.encode(n),d=E.encode(t),c=crc(d);
+  const h=(cen)=>{const a=new DataView(new ArrayBuffer(cen?46:30));let p=0;const w=(v,s)=>{s==2?a.setUint16(p,v,true):a.setUint32(p,v,true);p+=s};
+   w(cen?0x02014b50:0x04034b50,4);if(cen)w(20,2);w(20,2);w(0,2);w(0,2);w(0,2);w(0x5c21,2);w(c,4);w(d.length,4);w(d.length,4);w(nm.length,2);w(0,2);if(cen){w(0,2);w(0,2);w(0,2);w(0,4);w(at,4)}return new Uint8Array(a.buffer)};
+  const l=h(0),r=h(1);dir.push(r,nm);dl+=r.length+nm.length;out.push(l,nm,d);at+=l.length+nm.length+d.length}
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,dl,true);e.setUint32(16,at,true);
+ return new Blob([...out,...dir,new Uint8Array(e.buffer)])}
+const make=k=>pack([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'],['_rels/.rels','<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'],['3D/3dmodel.model',model(k)]]);
+window.makePlate=make;
+const use=Promise.resolve(window.claude?.use?.('downloads')).catch(()=>null);
+for(const [k,n] of [['a','A_small_parts.3mf'],['b','B_dock.3mf']])$('dl-'+k).onclick=async()=>{
+ const m=$('dlmsg');
+ if(!window.claude){const l=document.createElement('a');l.href='files/'+n;l.download='pixel_dock_'+n;l.click();m.textContent='Downloading. Open the file in Bambu Studio.';return}
+ m.textContent='Preparing the file…';
+ try{const d=await use;if(!d)throw 0;await d.save({filename:'pixel_dock_'+n,data:make(k)});m.textContent='Saved. Open it in Bambu Studio.'}
+ catch(e){m.textContent=e?.code=='declined'?'Download cancelled.':'Downloads aren’t available in this view. The same files are in the GitHub repo.'}};
+$('home').hidden=!!window.claude;
+}
+</script>
+</body></html>
