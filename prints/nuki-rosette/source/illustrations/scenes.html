@@ -1,0 +1,45 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Nuki rosette illustrations</title>
+<!-- Draws every illustration of the guide from the real model. Run render.js to save them as images. -->
+<style>body{margin:0}#w{position:relative;width:1200px;height:900px}canvas{position:absolute;left:0;top:0}</style><div id="w"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="../../model.js"></script><script src="../../scene.js"></script>
+<script>
+const T=THREE,W=1200,H=900,w=document.getElementById('w'),V=(x,y,z)=>new T.Vector3(x,y,z);
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(1);r.outputEncoding=T.sRGBEncoding;r.localClippingEnabled=true;r.autoClear=false;w.append(r.domElement);
+const ov=document.createElement('canvas');ov.width=W;ov.height=H;w.append(ov);const c=ov.getContext('2d');
+const env=new T.PMREMGenerator(r).fromScene(new T.RoomEnvironment(),.04).texture;
+const COL={door:'#e9e4da',mark:'#8a857c',hole:'#26221f',steel:'#a9afb6',brass:'#c9a94a',dark:'#33363b',white:'#fbfbfa',yellow:'#f2b10c',print:'#3b76e8',tape:'#f08c4a'};
+const lin=h=>new T.Color(h).convertSRGBToLinear();let clip=null,sc,cam,VP=[0,W];
+const mat=(n,o={})=>n=='hole'?new T.MeshBasicMaterial({color:lin(COL[n]),clippingPlanes:clip,...o}):new T.MeshStandardMaterial({color:lin(COL[n]),roughness:.7,envMapIntensity:.42,clippingPlanes:clip,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,...o});
+const add=(g,m)=>{const o=new T.Group();o.add(new T.Mesh(g,m));if(m.side!==T.BackSide){if(clip)o.add(new T.Mesh(g,new T.MeshBasicMaterial({color:m.color.clone().multiplyScalar(.75),side:T.BackSide,clippingPlanes:clip})));o.add(new T.LineSegments(new T.EdgesGeometry(g,30),new T.LineBasicMaterial({color:lin('#1d1f22'),clippingPlanes:clip})))}return o};
+const R=ROSETTE(T,mat,add),at=(o,z)=>(o.position.z+=z,o),P=()=>mat('print');
+function start(pos,tgt,o={}){VP=o.pane==null?[0,W]:[o.pane*W/2,W/2];const a=VP[1]/H;sc=new T.Scene();sc.environment=env;const l=new T.DirectionalLight('#fff',.72);l.position.copy(pos).add(V(-120,200,80));l.target.position.copy(tgt);sc.add(l,l.target,new T.HemisphereLight('#fff','#b9b0a5',.16));
+ cam=o.ortho?new T.OrthographicCamera(-o.ortho*a,o.ortho*a,o.ortho,-o.ortho,1,3000):new T.PerspectiveCamera(o.fov||26,a,1,4000);if(o.up)cam.up.copy(o.up);cam.position.copy(pos);cam.lookAt(tgt);cam.updateMatrixWorld();
+ if(!o.pane){c.clearRect(0,0,W,H);r.setScissorTest(false);r.setViewport(0,0,W,H);r.setClearColor('#dfe3e6',1);r.clear()}if(o.pane!=null){r.setViewport(VP[0],0,VP[1],H);r.setScissor(VP[0],0,VP[1],H);r.setScissorTest(true)}}
+const go=()=>r.render(sc,cam),p2=v=>{const q=(Array.isArray(v)?V(...v):v.clone()).project(cam);return[VP[0]+(q.x+1)/2*VP[1],(1-q.y)/2*H]};
+function arrow(a,b,{two,w=10,col='#d9480f'}={}){c.save();c.strokeStyle=c.fillStyle=col;c.lineWidth=w;const n=Math.atan2(b[1]-a[1],b[0]-a[0]),h=w*3,k=h*.75,hd=(p,t)=>{c.beginPath();c.moveTo(...p);c.lineTo(p[0]-h*Math.cos(t-.5),p[1]-h*Math.sin(t-.5));c.lineTo(p[0]-h*Math.cos(t+.5),p[1]-h*Math.sin(t+.5));c.fill()};
+ c.beginPath();c.moveTo(a[0]+(two?k*Math.cos(n):0),a[1]+(two?k*Math.sin(n):0));c.lineTo(b[0]-k*Math.cos(n),b[1]-k*Math.sin(n));c.stroke();hd(b,n);if(two)hd(a,n+Math.PI);c.restore()}
+const A3=(a,b,o)=>arrow(p2(a),p2(b),o);
+function label(t,x,y,to){c.font='700 34px Figtree,Inter,Arial,sans-serif';const L=t.split('\n'),w=Math.max(...L.map(l=>c.measureText(l).width))+36,h=L.length*42+18;c.strokeStyle='#1d1f22';if(to){const q=p2(to);c.lineWidth=4;c.beginPath();c.moveTo(x,y);c.lineTo(...q);c.stroke();c.fillStyle='#1d1f22';c.beginPath();c.arc(...q,8,0,7);c.fill()}
+ c.fillStyle='#fff';c.lineWidth=3;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,14);c.fill();c.stroke();c.fillStyle='#1d1f22';c.textAlign='center';c.textBaseline='middle';L.forEach((l,i)=>c.fillText(l,x,y-h/2+30+i*42))}
+const bar=()=>{c.fillStyle='#1d1f22';c.fillRect(W/2-2,0,4,H)};
+const S={
+measure(){c.clearRect(0,0,W,H);start(V(0,18,600),V(0,18,0),{pane:0,ortho:88});sc.add(R.door(),R.cylinder(),R.body());go();const o={two:1,w:6};
+ const dash=(a,b,k)=>{c.setLineDash([9,7]);c.strokeStyle=k;c.lineWidth=3;c.beginPath();c.moveTo(...p2(a));c.lineTo(...p2(b));c.stroke();c.setLineDash([])};
+ for(const y of[-39.5,30.5])dash([-48,y,70],[0,y,70],'#1558c0');A3([-44,-39.5,70],[-44,30.5,70],{...o,col:'#1558c0'});
+ A3([0,28.5,70],[0,62.5,70],{...o,col:'#1f8a3b'});dash([0,-28.5,70],[30,-28.5,70],'#d9480f');dash([0,-39.5,70],[30,-39.5,70],'#d9480f');A3([22,-28.5,70],[22,-39.5,70],{two:1,w:4});
+ label('B',300-44*5.11,455);label('D',352,300);label('C',480,730,[22,-34,70]);label('From the front',300,60);
+ clip=[new T.Plane(V(-1,0,0),0)];start(V(600,0,14),V(0,0,14),{pane:1,ortho:50});sc.add(R.door(),R.cylinder(),R.body());go();clip=null;
+ A3([0,34,0],[0,34,8],{two:1,w:4});c.strokeStyle='#d9480f';c.lineWidth=3;c.setLineDash([9,7]);for(const z of[0,8]){c.beginPath();c.moveTo(...p2([0,38,z]));c.lineTo(...p2([0,-34,z]));c.stroke()}c.setLineDash([]);
+ label('A',p2([0,0,4])[0]+75,205,[0,34,4]);label('From the side',900,60);label('Door',1090,800);label('Lock',760,800);bar()},
+stack(){start(V(-250,110,300),V(0,-2,62),{fov:27});const d=R.door();sc.add(d,R.cylinder(),at(R.cover(P()),32),at(R.plate(),62),at(R.screw(),78),at(R.adapter(),92),at(R.body(),118));go();
+ label('Cover',330,800,[-20,-42,38]);label('Mounting plate',480,110,[0,19,70]);label('Screw',620,820,[0,-4,88]);label('Yellow adapter',760,190,[0,12.5,106]);label('Lock',1050,820,[0,-24,160])},
+gauge(){start(V(-60,60,-260),V(0,-4,0),{pane:0,fov:28});sc.add(R.gauge(P()));go();label('“UP” at the top,\nfacing the door',300,95);
+ start(V(-150,70,300),V(0,-2,0),{pane:1,fov:30});sc.add(R.door(),R.cylinder(),R.gauge(P()));go();label('Over the cylinder,\nflat on the door',900,95);label('Old mark hidden all round?',900,830);bar()},
+side(){clip=[new T.Plane(V(-1,0,0),0)];start(V(600,-4,10),V(0,-4,10),{ortho:46});sc.add(R.door(),R.cylinder(),R.cover(P()),R.plate(),R.adapter(),R.body());go();clip=null;
+ label('Door',1120,120);label('Lock',200,120);label('Cover, 6 mm',905,800,[0,-42,3]);label('Small gap left:\nabout 0.5 to 2.5 mm',330,800,[0,-24,7])},
+tape(){start(V(-70,70,-250),V(0,-4,3),{fov:25});sc.add(R.cover(P()));for(const d of[20,90,160,215,270,325]){const q=d*Math.PI/180,x=36.8*Math.cos(q),y=-4.5+36.8*Math.sin(q),a=q+Math.PI/2;if(d==90)continue;const g=add(new T.BoxGeometry(17,7,.5),mat('tape'));g.rotation.z=a;g.position.set(x,y,-.25);sc.add(g)}go();label('Thin double-sided tape\non the “UP” side',330,110);label('Only where there is solid door behind it',600,825)},
+done(){start(V(-190,60,330),V(-4,18,10),{fov:29});sc.add(R.door(),R.cylinder(),R.cover(P()),R.body());go();label('Keep the door open and test\nwith the app and the key',600,815)}
+};
+window.step=n=>S[n]();
+</script>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nuki rosette</title>
+<meta name="claude:search" content="Interactive 3D preview and guide for a 3D-printed white cover disc that hides the gap and old ring mark behind a Nuki Smart Lock Ultra. Compare before and after, pull it apart, download the cover and fit gauge, and follow how to measure the door, print and fit it.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#1d1f22,#f1efec);--alt:light-dark(#e4e7e9,#24282b);--line:light-dark(#1d1f2230,#ffffff30);--glow:light-dark(#0072c6,#4dbbff);--deep:#2b3942}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:700}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:18px}a{color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:auto}.alt{background:var(--alt)}.lead{margin:10px 0 0;max-width:65ch}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+#view{position:relative;height:min(66vh,620px);min-height:400px;background:#aeb6ba;overflow:hidden}#view canvas{display:block;touch-action:pan-y}#load{position:absolute;inset:0;display:grid;place-items:center}
+.bar{display:flex;flex-wrap:wrap;gap:10px 28px;padding:16px max(5vw,16px);background:var(--alt)}.set{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.go{background:var(--deep);color:#fff}
+.deep{background:var(--deep);color:#fff}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}.facts b{display:block;font-size:clamp(26px,3.4vw,40px);line-height:1.1}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px 56px;margin-top:26px}.plate{border-top:6px solid var(--deep);padding-top:18px}.plate p{margin:8px 0 14px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 20px;margin:16px 0}dt{font-weight:700}dd{margin:0}
+ul{padding-left:1.2em;margin:14px 0 0}ul li{margin-bottom:9px;max-width:64ch}
+.steps{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:40px 32px}.steps img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:10px;background:#dfe3e6}.steps h3{margin:16px 0 6px;font-size:20px}.steps p{margin:0;max-width:60ch}
+.steps .tip{background:var(--deep);color:#fff;border-radius:10px;padding:clamp(20px,3vw,36px);align-self:start}.steps .tip h3{margin-top:0}.steps .tip p+p{margin-top:14px}
+.scroll{overflow-x:auto;margin-top:22px}table{border-collapse:collapse;min-width:560px;width:100%;max-width:860px}th,td{text-align:left;padding:10px 20px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+@media(max-width:760px){.facts{grid-template-columns:1fr 1fr}.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:620px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band alt" style="padding-bottom:22px"><div class="in"><p id="home" hidden style="margin:0 0 12px"><a href="../../">All 3D prints</a></p><h1>Nuki rosette</h1><p class="lead">A white disc that sits behind a Nuki Smart Lock Ultra. It hides the oversized hole in the door and the ring left by the old fitting. Drag to turn it. The door and lock are simplified.</p></div></header>
+<div id="view"><div id="load">Loading the 3D model…</div></div>
+<div class="bar"><div class="set"><button id="v-angle">Angle</button><button id="v-front">Front</button><button id="v-side">Side</button></div>
+<div class="set"><button id="t-cover" aria-pressed="true">Cover</button><button id="t-lock" aria-pressed="true">Lock</button><button id="t-apart" aria-pressed="false">Pull apart</button><button id="t-mark" aria-pressed="false">Highlight the print</button></div></div>
+<section class="band deep"><div class="in facts"><div><b>86 mm</b>across, to hide a ring mark of about 70 mm</div><div><b>6 mm</b>thick, for a gap of 7 to 9 mm</div><div><b>4.5 mm</b>lower than the lock, to match the old mark</div><div><b>20 × 36 mm</b>slot, for a standard euro cylinder</div></div></section>
+<section class="band" id="why"><div class="in"><h2>The problem</h2><p class="lead">The new lock is narrower than the fitting it replaced, so the hole and the old mark showed around it.</p><ol class="steps"><li><img src="images/photos/1_before_front.jpg" width="1200" height="900" loading="lazy" alt="Photo of a steel smart lock on a white door, below a lever handle."><h3>From the front</h3><p>The old ring mark shows around the lock, mostly below it.</p></li>
+<li><img src="images/photos/2_before_side.jpg" width="1200" height="900" loading="lazy" alt="Photo of the lock from the side, with a dark gap between it and the door."><h3>From the side</h3><p>The lock stands 7 to 9 mm off the door, so you can see into the hole.</p></li>
+</ol></div></section>
+<section class="band alt" id="measure"><div class="in"><h2>Check that it fits your door</h2><p class="lead">This cover was sized for one door. Measure yours before you print, because old fittings and holes vary a lot.</p><div class="two" style="align-items:start"><img src="images/steps/measure.jpg" width="1200" height="900" loading="lazy" alt="The four measurements: A is the gap behind the lock, B is the size of the old mark, C is how far the mark shows past the lock, and D is the distance to the handle plate." style="display:block;width:100%;height:auto;border-radius:10px">
+<div class="scroll" style="margin:0"><table style="min-width:0"><tr><th></th><th>What to measure</th><th>This door</th></tr><tr><td><b>A</b></td><td>Door to the back of the lock</td><td>7 to 9 mm</td></tr><tr><td><b>B</b></td><td>Old mark, height and width</td><td>about 70 mm</td></tr><tr><td><b>C</b></td><td>Lock edge to mark edge</td><td>3 mm top, 11 to 13 mm bottom, 10 to 11 mm sides</td></tr><tr><td><b>D</b></td><td>Lock to handle plate</td><td>34 to 35 mm</td></tr></table></div></div>
+<p class="lead" style="margin-top:22px">If yours differ, change the size in the <a href="https://github.com/avishayil/3d-prints/tree/main/prints/nuki-rosette#change-the-size">CAD source</a>. The cover should be about 1 mm thinner than the smallest gap.</p></div></section>
+<section class="band" id="print"><div class="in"><h2>Print the gauge first, then the cover</h2><p class="lead">The gauge is a 1 mm version of the cover. It checks the size and position for about 6 g of filament.</p><div class="two"><div class="plate"><h3>Fit gauge</h3><p>1 mm thick, about 6 g and 40 minutes.</p><button class="go" id="dl-fit_gauge">Download the gauge (.3mf)</button></div>
+<div class="plate"><h3>Cover</h3><p>6 mm thick, about 16 g and 1 h 15 min.</p><button class="go" id="dl-nuki_cover">Download the cover (.3mf)</button></div></div>
+<p id="dlmsg" role="status" style="min-height:1.5em;margin:12px 0 0"></p>
+<div class="two" style="margin-top:10px"><div><h3>Suggested settings</h3><dl><dt>Filament</dt><dd>white PLA</dd><dt>Layer height</dt><dd>0.2 mm</dd><dt>Wall loops</dt><dd>3</dd><dt>Infill</dt><dd>15%</dd><dt>Supports</dt><dd>off</dd></dl></div>
+<div><h3>Good to know</h3><ul><li>Print both parts as they open: the visible side down, and the “UP” side facing up.</li><li>A textured plate suits a textured door.</li><li>Weights and times are slicer estimates. Yours will vary a little.</li><li>PLA can soften in strong direct sun. Use PETG or ASA for a door that gets hot.</li><li>STL and STEP files are <a href="https://github.com/avishayil/3d-prints/tree/main/prints/nuki-rosette/files">on GitHub</a>.</li></ul></div></div></div></section>
+<section class="band alt" id="fit"><div class="in"><h2>Fit it behind the lock</h2><p class="lead">You need the tool for the lock’s mounting screw and thin double-sided tape, up to 0.5 mm thick. <b>Keep the door open the whole time, with a key in your pocket,</b> so a problem can’t lock you out.</p><ol class="steps"><li><img src="images/steps/stack.jpg" width="1200" height="900" loading="lazy" alt="The parts pulled apart, from the door outwards: cover, mounting plate, screw, yellow adapter and lock."><h3>1. Take the lock off</h3><p>Take off the lock, then the yellow adapter, then the mounting screw and the metal plate. Hold the extension pieces inside, so they don’t fall into the door.</p></li>
+<li><img src="images/steps/gauge.jpg" width="1200" height="900" loading="lazy" alt="Left: the back of the gauge with UP at the top. Right: the gauge on the door around the cylinder."><h3>2. Try the gauge</h3><p>Slide it over the cylinder with “UP” at the top, facing the door. It should hide the old mark all round and stay clear of the handle.</p></li>
+<li><img src="images/steps/side.jpg" width="1200" height="900" loading="lazy" alt="Side view cut through the door: the cover sits flat on the door, with a small gap before the lock."><h3>3. Try the cover without tape</h3><p>Swap the gauge for the cover, the same way round, and refit the plate, screw, adapter and lock. The lock mustn’t press on the cover.</p></li>
+<li><img src="images/steps/done.jpg" width="1200" height="900" loading="lazy" alt="The lock back on the door with the cover behind it."><h3>4. Test it</h3><p>With the door open, lock and unlock several times with the app and with the key. Check that nothing rubs and that the black mounting button on the back of the lock moves freely.</p></li>
+<li><img src="images/steps/tape.jpg" width="1200" height="900" loading="lazy" alt="The back of the cover with five strips of tape near its edge."><h3>5. Tape it on</h3><p>Take the lock off again. Put the tape near the outer edge, where there is solid door behind it, and press the cover on. Refit everything and repeat the test.</p></li>
+<li class="tip"><h3>If something doesn’t fit</h3><p><b>The lock presses on the cover:</b> print a thinner one. Don’t force the screw.</p><p><b>The gap still shows:</b> put the gauge behind the cover. It adds 1 mm.</p><p><b>The mounting button is blocked:</b> the cover needs a notch there.</p></li>
+</ol></div></section>
+<section class="band" id="story"><div class="in"><h2>How the design changed</h2><p class="lead">Designed in December 2026, from photos and then from measurements.</p><div class="scroll"><table><tr><th></th><th>Version 1</th><th>Version 2 (final)</th><th>Why</th></tr><tr><td>Cover thickness</td><td>10 mm</td><td>6 mm</td><td>The measured gap was only 7 to 9 mm</td></tr><tr><td>Lower than the lock</td><td>4 mm</td><td>4.5 mm</td><td>To match the measured mark</td></tr><tr><td>Gauge thickness</td><td>1.2 mm</td><td>1 mm</td><td>So it can also be used as a shim</td></tr></table></div><ol class="steps"><li><img src="images/photos/3_open_hole.jpg" width="1200" height="900" loading="lazy" alt="Close-up photo of the open hole and the faint ring mark below the lock."><h3>What had to be covered</h3><p>The hole is off centre and flat at the bottom, and the old ring mark is wider still. That’s why the cover sits lower than the lock.</p></li>
+<li class="tip"><h3>What this print taught</h3><p><b>Measure, don’t estimate.</b> The first thickness came from photos and was 4 mm too much.</p><p><b>Print a thin gauge first.</b> It shows the size and position before you spend time on the full part.</p><p><b>Read the lock’s manual early.</b> The metal plate has to come off as well, which the first instructions missed.</p></li>
+</ol></div></section>
+<footer class="band" style="padding-top:0"><div class="in">This is a home project, not an official Nuki product. For mounting the lock itself, follow <a href="https://help.nuki.io/hc/en-001/articles/24621439712785-Smart-Lock-Ultra-Mounting-and-Installation">Nuki’s instructions</a>.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="model.js"></script><script src="scene.js"></script>
+<script>
+{const $=i=>document.getElementById(i),box=$('view'),T=THREE;
+const r=new T.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=T.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;box.append(r.domElement);
+const sc=new T.Scene();sc.background=new T.Color('#aeb6ba');sc.environment=new T.PMREMGenerator(r).fromScene(new T.RoomEnvironment(),.04).texture;
+const cam=new T.PerspectiveCamera(30,1,5,3000),oc=new T.OrbitControls(cam,r.domElement);oc.minDistance=120;oc.maxDistance=900;
+const sun=new T.DirectionalLight('#fff6e8',.75);sun.position.set(-180,260,300);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-190,right:190,top:190,bottom:-190,far:800});sun.shadow.bias=-.0005;sun.shadow.normalBias=.5;sc.add(sun);
+const lin=h=>new T.Color(h).convertSRGBToLinear(),C={door:['#e3ded3',.85],mark:['#8f8a80',.9],hole:['#191614',1],steel:['#b4b9be',.32,.85],brass:['#b98f3a',.4,.8],dark:['#1d1f22',.6],white:['#f2f2f0',.5],yellow:['#f0b010',.6],print:['#fafaf8',.62]};
+const mat=(n,o={})=>new T.MeshStandardMaterial({color:lin(C[n][0]),roughness:C[n][1],metalness:C[n][2]||0,envMapIntensity:n=='steel'?.9:.42,...o});
+const add=(g,m)=>{const o=new T.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o};
+const R=ROSETTE(T,mat,add),pm=mat('print'),cover=R.cover(pm),L=[[R.plate(),58],[R.screw(),74],[R.adapter(),86],[R.body(),108]];
+sc.add(R.door(),R.cylinder(),cover,...L.map(l=>l[0]));
+let raf=0;const go=()=>raf||=requestAnimationFrame(()=>{raf=0;r.render(sc,cam)});oc.addEventListener('change',go);
+const st={cover:true,lock:true,apart:false,mark:false};
+const sync=()=>{cover.visible=st.cover;cover.position.z=st.apart?30:0;for(const [o,z] of L){o.visible=st.lock;o.position.z=st.apart?z:0}pm.color.copy(lin(st.mark?'#3b76e8':C.print[0]));for(const k in st)$('t-'+k).setAttribute('aria-pressed',st[k]);go()};
+const V={angle:[-230,95,330,[-6,16,12]],front:[0,18,470,[-14,18,0]],side:[-420,30,64,[0,4,18]],apart:[-300,130,360,[0,0,70]]};
+const view=k=>{const [x,y,z,t]=V[k],s=Math.max(1,1.05/cam.aspect);oc.target.set(...t);cam.position.set((x-t[0])*s+t[0],(y-t[1])*s+t[1],(z-t[2])*s+t[2]);oc.update();go()};
+for(const k of['angle','front','side'])$('v-'+k).onclick=()=>view(k);
+for(const k in st)$('t-'+k).onclick=()=>{st[k]=!st[k];if(k=='apart')view(st.apart?'apart':'angle');sync()};
+let first=1;new ResizeObserver(()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();if(first){first=0;view('angle')}go()}).observe(box);
+$('load').remove();sync();
+const use=Promise.resolve(window.claude?.use?.('downloads')).catch(()=>null);
+for(const n of ['fit_gauge','nuki_cover'])$('dl-'+n).onclick=async()=>{const m=$('dlmsg');
+ if(!window.claude){const l=document.createElement('a');l.href=`files/${n}.3mf`;l.download=n+'.3mf';l.click();m.textContent='Downloading. Open the file in Bambu Studio.';return}
+ try{const d=await use;if(!d)throw 0;await d.save({filename:n+'.3mf',data:new Blob([Uint8Array.from(atob(MODEL[n].file),c=>c.charCodeAt(0))])});m.textContent='Saved. Open it in Bambu Studio.'}
+ catch(e){m.textContent=e?.code=='declined'?'Download cancelled.':'Downloads aren’t available in this view. The same files are in the GitHub repo.'}};
+$('home').hidden=!!window.claude}
+</script></body></html>

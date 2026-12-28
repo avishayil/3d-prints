@@ -8,6 +8,7 @@ Everything I've designed and printed, with the files, settings, pictures and les
 | | Print | Date | Material | Status |
 |---|---|---|---|---|
 | <a href="prints/pixel-desk-dock"><img src="prints/pixel-desk-dock/images/cover.jpg" width="200" alt=""></a> | **[Pixel desk dock](prints/pixel-desk-dock)**<br>A drop-on USB-C dock that charges a phone and earbuds with their cases on. Blue, with a world map inlaid in white. | December 2026 | PLA, 2 colours, 180 g | Finished |
+| <a href="prints/nuki-rosette"><img src="prints/nuki-rosette/images/cover.jpg" width="200" alt=""></a> | **[Nuki rosette](prints/nuki-rosette)**<br>A white disc that hides the hole and old ring mark behind a Nuki Smart Lock Ultra. | December 2026 | PLA, white, about 16 g | Printed |
 <!-- prints:end -->
 
 ## Add a print
